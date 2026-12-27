@@ -393,7 +393,43 @@ form.book .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .ft{grid-template-columns:1fr}
 }
 </style>
-</head>
+
+<style id="dx-layer">
+#dx-progress{position:fixed;top:0;left:0;right:0;height:3px;transform-origin:0 50%;transform:scaleX(0);z-index:9999;background:var(--dx-accent,#0e7c86)}
+.dx-rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.61,.2,1),transform .7s cubic-bezier(.22,.61,.2,1)}
+.dx-rv.dx-in{opacity:1;transform:none}
+.dx-marquee{overflow:hidden;white-space:nowrap;padding:14px 0;border-top:1px solid var(--dx-line,#ddd);border-bottom:1px solid var(--dx-line,#ddd)}
+.dx-marquee-track{display:inline-block;animation:dx-scroll 30s linear infinite}
+.dx-marquee:hover .dx-marquee-track{animation-play-state:paused}
+.dx-marquee span{margin:0 26px;font-weight:700;letter-spacing:.08em;font-size:15px}
+@keyframes dx-scroll{to{transform:translateX(-50%)}}
+a,button{transition:transform .25s ease,box-shadow .25s ease,background .25s ease,color .25s ease}
+.card,[class*="-card"]{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+@media (prefers-reduced-motion:reduce){.dx-rv{opacity:1;transform:none;transition:none}.dx-marquee-track{animation:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<style id="dx-theme">
+/* 武器庫：Airbnb 溫暖生活風 */
+:root{--dx-accent:#f2704d;--dx-line:#f0e2d4;
+ --ink:#2b2118;--ink2:#57463a;--muted:#8a7663;--teal:#e05c36;--teal-d:#c24a28;
+ --teal-soft:#fdeee6;--sage:#d9a05b;--coral:#f2704d;--coral-d:#d9542f;--sun:#f5b942;
+ --bg:#fff9f2;--card:#ffffff;--line:#f0e2d4;--radius:18px;
+ --shadow:0 6px 20px rgba(180,110,60,.10);--shadow-lg:0 18px 44px rgba(180,110,60,.18)}
+body{background:#fff9f2;color:var(--ink)}
+h1{font-family:"Noto Serif TC",serif;font-size:clamp(34px,5vw,54px)!important;line-height:1.3!important;font-weight:900}
+h2{font-family:"Noto Serif TC",serif;font-size:clamp(25px,3.4vw,38px)!important}
+.hl{color:#e05c36;box-shadow:inset 0 -0.38em 0 #ffe3b3}
+.hero-img img,.hero img{border-radius:24px;box-shadow:0 24px 55px rgba(180,110,60,.25)}
+.float-card{animation:dx-float 4.5s ease-in-out infinite;border-radius:16px!important;box-shadow:0 16px 38px rgba(180,110,60,.22)!important}
+@keyframes dx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.card,[class*="-card"],.quick a{border-radius:18px!important;background:#fff;border:1px solid #f0e2d4;box-shadow:0 6px 20px rgba(180,110,60,.08)}
+.card:hover,[class*="-card"]:hover,.quick a:hover{box-shadow:0 20px 44px rgba(180,110,60,.20);border-color:#f2704d}
+.chips>*{border-radius:999px!important;transition:all .25s ease}
+.chips>*:hover{background:#f2704d!important;color:#fff!important;transform:translateY(-2px)}
+button,.cart-btn{border-radius:999px}
+.dx-marquee{color:#a97c50;background:#fff3e4}
+section{padding-top:clamp(48px,7vw,84px);padding-bottom:clamp(48px,7vw,84px)}
+</style></head>
 <body>
 
 <header>
@@ -483,7 +519,7 @@ form.book .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       <a class="more" href="#/services">看全部 12 項服務 ›</a>
     </div>
     <div class="grid" id="homeGrid"></div>
-  </section>
+  </section><div class="dx-marquee" aria-hidden="true"><div class="dx-marquee-track"><span>居家清潔</span><span aria-hidden='true'>·</span><span>冷氣清洗</span><span aria-hidden='true'>·</span><span>洗衣機清洗</span><span aria-hidden='true'>·</span><span>抽油煙機</span><span aria-hidden='true'>·</span><span>整理收納</span><span aria-hidden='true'>·</span><span>除塵蟎</span><span aria-hidden='true'>·</span><span>裝潢後清潔</span><span aria-hidden='true'>·</span><span>定期打掃</span><span aria-hidden='true'>·</span></div></div>
 
   <section class="wrap">
     <div class="sec-hd">
@@ -1297,6 +1333,47 @@ render();
 renderReviews();
 renderCart();
 showPage();
+</script>
+
+<script>
+(function(){
+ var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // 捲動進度條
+ var bar=document.createElement('div');bar.id='dx-progress';document.body.appendChild(bar);
+ addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.transform='scaleX('+p+')';},{passive:true});
+ // 進場動畫：自動標記區塊與卡片
+ var sel='section,.card,[class*="-card"],.stat,.quick a,.chips>*';
+ var els=[].slice.call(document.querySelectorAll(sel)).filter(function(e){return !e.closest('.dx-marquee')});
+ els.forEach(function(e,i){e.classList.add('dx-rv');e.style.transitionDelay=((i%4)*70)+'ms';});
+ if(reduced||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('dx-in')});}
+ else{var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('dx-in');io.unobserve(en.target);}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+ els.forEach(function(e){io.observe(e)});}
+ // 數字計數
+ function count(el){
+   var m=el.textContent.trim().match(/^([\d,]+(?:\.\d+)?)(.*)$/);if(!m)return;
+   var target=parseFloat(m[1].replace(/,/g,'')),suffix=m[2]||'',dec=(m[1].split('.')[1]||'').length;
+   if(reduced||target===0)return;var t0=null;
+   function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/1400,1);var e=1-Math.pow(1-p,3);
+     el.textContent=(target*e).toLocaleString('zh-TW',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suffix;
+     if(p<1)requestAnimationFrame(step);}
+   requestAnimationFrame(step);
+ }
+ var nums=[].slice.call(document.querySelectorAll('.stat strong,.stat .num,.num,strong')).filter(function(e){
+   return e.children.length===0&&/^[\d,]+(\.\d+)?\s*(%|\+|萬|小時|天|分|家|項|倍)?$/.test(e.textContent.trim());});
+ if('IntersectionObserver' in window&&!reduced){var io2=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){count(en.target);io2.unobserve(en.target);}})},{threshold:.5});
+ nums.forEach(function(e){io2.observe(e)});}
+ // 卡片傾斜（桌機）
+ if(matchMedia('(hover:hover)').matches&&!reduced){
+  document.querySelectorAll('.card,[class*="-card"]').forEach(function(c){
+   c.addEventListener('mousemove',function(ev){var r=c.getBoundingClientRect();
+     var x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;
+     c.style.transform='perspective(900px) rotateX('+(-y*5)+'deg) rotateY('+(x*5)+'deg) translateY(-4px)';});
+   c.addEventListener('mouseleave',function(){c.style.transform='';});
+  });
+ }
+ // 跑馬燈無縫複製
+ document.querySelectorAll('.dx-marquee-track').forEach(function(t){t.innerHTML+=t.innerHTML;});
+})();
 </script>
 </body>
 </html>
